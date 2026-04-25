@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.exam.exam.mapper.CheatRecordMapper">
+
+    <resultMap type="com.exam.exam.domain.dto.CheatRecordDTO" id="CheatRecordResult">
+        <result property="euId"           column="eu_id"           />
+        <result property="examId"          column="exam_id"          />
+        <result property="examTitle"       column="exam_title"       />
+        <result property="userId"          column="user_id"          />
+        <result property="userName"        column="user_name"        />
+        <result property="status"          column="status"          />
+        <result property="startTime"      column="start_time"      />
+        <result property="submitTime"      column="submit_time"      />
+        <result property="durationSeconds" column="duration_seconds" />
+        <result property="leaveCount"      column="leave_count"      />
+        <result property="isTimeout"      column="is_timeout"      />
+        <result property="isCheat"        column="is_cheat"        />
+        <result property="cheatReason"     column="cheat_reason"     />
+        <result property="createTime"      column="create_time"      />
+    </resultMap>
+
+    <sql id="selectCheatRecordVo">
+        select eu.eu_id, eu.exam_id, e.title as exam_title,
+               eu.user_id, u.user_name, eu.status,
+               eu.start_time, eu.submit_time, eu.duration_seconds,
+               eu.leave_count, eu.is_timeout, eu.is_cheat, eu.cheat_reason,
+               eu.create_time
+        from eu
+        left join exam e on eu.exam_id = e.exam_id
+        left join sys_user u on eu.user_id = u.user_id
+    </sql>
+
+    <select id="selectCheatRecordList" parameterType="com.exam.exam.domain.dto.CheatRecordDTO" resultMap="CheatRecordResult">
+        <include refid="selectCheatRecordVo"/>
+        <where>
+            (eu.is_cheat = 1 or eu.is_timeout = 1)
+            <if test="examId != null and examId != ''">
+                and eu.exam_id = #{examId}
+            </if>
+            <if test="examTitle != null and examTitle != ''">
+                and e.title like concat('%', #{examTitle}, '%')
+            </if>
+            <if test="userId != null">
+                and eu.user_id = #{userId}
+            </if>
+            <if test="userName != null and userName != ''">
+                and u.user_name like concat('%', #{userName}, '%')
+            </if>
+            <if test="isCheat != null">
+                and eu.is_cheat = #{isCheat}
+            </if>
+            <if test="isTimeout != null">
+                and eu.is_timeout = #{isTimeout}
+            </if>
+            <if test="status != null and status != ''">
+                and eu.status = #{status}
+            </if>
+        </where>
+        order by eu.create_time desc
+    </select>
+
+    <select id="selectCheatRecordByEuId" resultMap="CheatRecordResult">
+        <include refid="selectCheatRecordVo"/>
+        where eu.eu_id = #{euId}
+    </select>
+
+    <update id="updateCheatRecord" parameterType="com.exam.exam.domain.dto.CheatRecordDTO">
+        update eu
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="isCheat != null">is_cheat = #{isCheat},</if>
+            <if test="cheatReason != null">cheat_reason = #{cheatReason},</if>
+        </trim>
+        where eu_id = #{euId}
+    </update>
+
+    <delete id="deleteCheatRecordByEuId" parameterType="String">
+        delete from eu where eu_id = #{euId}
+    </delete>
+
+    <delete id="deleteCheatRecordByEuIds" parameterType="String">
+        delete from eu where eu_id in
+        <foreach item="euId" collection="euIds" open="(" separator="," close=")">
+            #{euId}
+        </foreach>
+    </delete>
+
+</mapper>

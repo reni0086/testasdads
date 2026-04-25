@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.exam.exam.mapper.ExamBehaviorLogMapper">
+
+    <insert id="insertExamBehaviorLog" parameterType="ExamBehaviorLog">
+        insert into exam_behavior_log
+        (log_id, exam_id, user_id, event_type, event_time, event_payload)
+        values
+        (#{logId}, #{examId}, #{userId}, #{eventType}, #{eventTime}, #{eventPayload})
+    </insert>
+
+</mapper>
